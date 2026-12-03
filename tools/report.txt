@@ -1,9 +1,8 @@
 NO COVER   Top 25 2003: Metallica - St. Anger  (the app will show a generated cover)
 NO COVER   Top 25 2016: David Bowie - Blackstar  (the app will show a generated cover)
 NO COVER   Pop 2019: Lana Del Rey - Norman F***ing Rockwell!  (the app will show a generated cover)
-NO MATCH   R&B & soul 2020: Chloe x Halle - Ungodly Hour
+BACKUP     R&B & soul 2020: Chloe x Halle - Ungodly Hour  (not on MusicBrainz; using Apple's cover, can't be put in share links)
 CHECK      Latin 2008: Daddy Yankee - Talento de Barrio  ->  matched "Daddy Yankee - Talento de Barrio: M.U.N.D.I.A.L." (score 93)
-NO MATCH   Latin 2014: Calle 13 - Multi Viral
+BACKUP     Latin 2014: Calle 13 - Multi Viral  (not on MusicBrainz; using Apple's cover, can't be put in share links)
 NO MATCH   Latin 2023: Fuerza Regida - Pa' Las Baddies
-CHECK      Electronic & dance 2007: Justice - †  ->  matched "Liberty N' Justice - Armed With The Cross" (score 81)
-NO MATCH   K-pop 2023: Stray Kids - 5-Star
+BACKUP     K-pop 2023: Stray Kids - 5-Star  (not on MusicBrainz; using Apple's cover, can't be put in share links)
