@@ -2020,6 +2020,10 @@
           record = C.releaseRecord({ id: entry.mbid, title: entry.title }, entry.artist, undefined, entry.year);
           if (entry.thumb) record.localThumb = entry.thumb;
           if (entry.art) { record.art = entry.art; record.thumb = entry.thumb || entry.art; } // cover came from a backup source, so the wall uses our own copy
+        } else if (entry.id && entry.art) {
+          // Not on MusicBrainz: the catalog carries our own copy of the cover.
+          const album = { id: entry.id, title: entry.title, artist: entry.artist, year: entry.year, category: 'albums', releaseType: 'Album', art: entry.art, thumb: entry.thumb || entry.art, localThumb: entry.thumb || entry.art, source: 'catalog' };
+          record = window.CornerstoneConfig?.release === 'friend-beta' ? C.betaAlbum(album) : album;
         } else {
           try { record = await C.lookupAlbum(entry.artist, entry.title, signal, entry.year); }
           catch (error) { if (error.name === 'AbortError') throw error; return null; }
