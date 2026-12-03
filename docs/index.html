@@ -2019,6 +2019,7 @@
         if (entry.mbid) {
           record = C.releaseRecord({ id: entry.mbid, title: entry.title }, entry.artist, undefined, entry.year);
           if (entry.thumb) record.localThumb = entry.thumb;
+          if (entry.art) { record.art = entry.art; record.thumb = entry.thumb || entry.art; } // cover came from a backup source, so the wall uses our own copy
         } else {
           try { record = await C.lookupAlbum(entry.artist, entry.title, signal, entry.year); }
           catch (error) { if (error.name === 'AbortError') throw error; return null; }

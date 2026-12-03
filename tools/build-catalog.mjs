@@ -70,18 +70,56 @@ async function lookup(artist, title) {
   // Last tries: accents and symbols can trip the exact search, so look by artist alone and match the title ourselves.
   if (!hit) hit = pick(await search(`artist:"${clean(plain(firstArtist(artist)))}" AND releasegroup:${clean(plain(title)).split(/\s+/).filter(w => /[a-z0-9]/i.test(w)).join(' AND releasegroup:') || 'x'}`, 25), artist, title);
   if (!hit) hit = pick(await search(`artist:"${clean(plain(firstArtist(artist)))}" AND type:album`, 100), artist, title);
+  if (!hit) {
+    const alt = await itunes(artist, title);
+    if (alt && (norm(alt.title) !== norm(title) || norm(alt.artist) !== norm(artist))) hit = pick(await search(`releasegroup:"${clean(alt.title)}" AND artist:"${clean(alt.artist)}"`), alt.artist, alt.title) || pick(await search(`releasegroup:"${clean(alt.title)}"`), alt.artist, alt.title);
+  }
   if (!hit) return { miss: true };
   return { mbid: hit.id, mbTitle: hit.title, mbArtist: (hit['artist-credit'] || []).map(c => c.name).join(''), score: hit.score };
 }
 
-async function getCover(mbid) {
+// Apple's public iTunes Search API (no key) is the backup source: canonical spellings for MusicBrainz retries, and covers
+// for albums the Cover Art Archive does not have. Results are cached per run to stay well under its rate limit.
+const itunesCache = new Map();
+async function itunes(artist, title) {
+  const key = `${artist}|${title}`;
+  if (itunesCache.has(key)) return itunesCache.get(key);
+  let found = null;
+  const r = await polite(`https://itunes.apple.com/search?term=${encodeURIComponent(plain(artist) + ' ' + plain(title))}&entity=album&limit=15`, 3200, { Accept: 'application/json' });
+  if (r.ok) {
+    let list = [];
+    try { list = (await r.json()).results || []; } catch { /* not JSON */ }
+    const base = t => String(t).replace(/\s*[\(\[].*?[\)\]]\s*/g, ' ').replace(/\s*-\s*(single|ep)\s*$/i, '');
+    const good = list.filter(x => x.collectionName && x.artworkUrl100 && (same(base(x.collectionName), title) || same(x.collectionName, title)) && (same(x.artistName, firstArtist(artist)) || norm(x.artistName).slice(0, 5) === norm(firstArtist(artist)).slice(0, 5) || /various/i.test(artist)));
+    good.sort((a, b) => Number(/deluxe|expanded|edition|remaster/i.test(a.collectionName)) - Number(/deluxe|expanded|edition|remaster/i.test(b.collectionName)));
+    const hit = good[0];
+    if (hit) found = { title: base(hit.collectionName).trim(), artist: hit.artistName, art: hit.artworkUrl100.replace(/\/\d+x\d+(bb)?\.(jpg|png)$/i, '/__SIZE__bb.jpg') };
+  }
+  itunesCache.set(key, found);
+  return found;
+}
+async function downloadTo(url, file) {
+  const r = await polite(url, 600, { Accept: 'image/jpeg,image/*' });
+  if (!r.ok) return false;
+  const bytes = Buffer.from(await r.arrayBuffer());
+  if (bytes.length < 1500) return false; // not a real image
+  await writeFile(file, bytes);
+  return true;
+}
+
+async function getCover(mbid, artist, title) {
   const file = join(root, 'docs', 'covers', `${mbid}.jpg`);
   try { await access(file); return true; } catch { /* not downloaded yet */ }
   for (let attempt = 0; attempt < 2; attempt++) {
     const r = await polite(`https://coverartarchive.org/release-group/${mbid}/front-250`, 400, { Accept: 'image/jpeg,image/*' });
     if (r.ok) { await writeFile(file, Buffer.from(await r.arrayBuffer())); return true; }
-    if (r.status === 404) return false;
+    if (r.status === 404) break;
     await wait(2000);
+  }
+  const alt = await itunes(artist, title);
+  if (alt && await downloadTo(alt.art.replace('__SIZE__', '300x300'), file)) {
+    await downloadTo(alt.art.replace('__SIZE__', '600x600'), join(root, 'docs', 'covers', `${mbid}-lg.jpg`));
+    return true;
   }
   return false;
 }
@@ -103,9 +141,10 @@ for (const [key, genre] of Object.entries(seed.genres)) {
       if (done % 10 === 0) { await writeFile(cachePath, JSON.stringify(cache)); console.log(`${done}/${total}`); }
       if (hit.miss) { report.push(`NO MATCH   ${genre.label} ${year}: ${artist} - ${title}`); continue; }
       if (hit.score < 95) report.push(`CHECK      ${genre.label} ${year}: ${artist} - ${title}  ->  matched "${hit.mbArtist} - ${hit.mbTitle}" (score ${hit.score})`);
-      const hasCover = await getCover(hit.mbid);
+      const hasCover = await getCover(hit.mbid, hit.mbArtist || artist, hit.mbTitle || title);
       if (!hasCover) report.push(`NO COVER   ${genre.label} ${year}: ${artist} - ${title}  (the app will show a generated cover)`);
-      out.push({ artist, title, mbid: hit.mbid, thumb: hasCover ? `covers/${hit.mbid}.jpg` : null });
+      const large = await access(join(root, 'docs', 'covers', `${hit.mbid}-lg.jpg`)).then(() => `covers/${hit.mbid}-lg.jpg`, () => null);
+      out.push({ artist, title, mbid: hit.mbid, thumb: hasCover ? `covers/${hit.mbid}.jpg` : null, ...(large ? { art: large } : {}) });
     }
     catalog.genres[key].years[year] = out;
   }
