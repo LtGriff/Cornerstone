@@ -70,6 +70,7 @@ async function lookup(artist, title) {
   // Last tries: accents and symbols can trip the exact search, so look by artist alone and match the title ourselves.
   if (!hit) hit = pick(await search(`artist:"${clean(plain(firstArtist(artist)))}" AND releasegroup:${clean(plain(title)).split(/\s+/).filter(w => /[a-z0-9]/i.test(w)).join(' AND releasegroup:') || 'x'}`, 25), artist, title);
   if (!hit) hit = pick(await search(`artist:"${clean(plain(firstArtist(artist)))}" AND type:album`, 100), artist, title);
+  if (hit && hit.score < 85) hit = null; // a weak, loose match is worse than none (e.g. 'Justice' matching 'Liberty N' Justice')
   if (!hit) {
     const alt = await itunes(artist, title);
     if (alt && (norm(alt.title) !== norm(title) || norm(alt.artist) !== norm(artist))) hit = pick(await search(`releasegroup:"${clean(alt.title)}" AND artist:"${clean(alt.artist)}"`), alt.artist, alt.title) || pick(await search(`releasegroup:"${clean(alt.title)}"`), alt.artist, alt.title);
@@ -93,7 +94,7 @@ async function itunes(artist, title) {
     const good = list.filter(x => x.collectionName && x.artworkUrl100 && (same(base(x.collectionName), title) || same(x.collectionName, title)) && (same(x.artistName, firstArtist(artist)) || norm(x.artistName).slice(0, 5) === norm(firstArtist(artist)).slice(0, 5) || /various/i.test(artist)));
     good.sort((a, b) => Number(/deluxe|expanded|edition|remaster/i.test(a.collectionName)) - Number(/deluxe|expanded|edition|remaster/i.test(b.collectionName)));
     const hit = good[0];
-    if (hit) found = { title: base(hit.collectionName).trim(), artist: hit.artistName, art: hit.artworkUrl100.replace(/\/\d+x\d+(bb)?\.(jpg|png)$/i, '/__SIZE__bb.jpg') };
+    if (hit) found = { id: hit.collectionId, title: base(hit.collectionName).trim(), artist: hit.artistName, art: hit.artworkUrl100.replace(/\/\d+x\d+(bb)?\.(jpg|png)$/i, '/__SIZE__bb.jpg') };
   }
   itunesCache.set(key, found);
   return found;
@@ -135,11 +136,26 @@ for (const [key, genre] of Object.entries(seed.genres)) {
     const out = [];
     for (const [artist, title, altArtist, altTitle] of albums) { // optional 3rd/4th items: the spelling MusicBrainz uses
       const id = `${artist}|${title}`;
-      if (!cache[id] || cache[id].miss) cache[id] = await lookup(altArtist || artist, altTitle || title); // misses are retried on every run
+      if (!cache[id] || cache[id].miss || cache[id].score < 85) cache[id] = await lookup(altArtist || artist, altTitle || title); // misses are retried on every run
       const hit = cache[id];
       done++;
       if (done % 10 === 0) { await writeFile(cachePath, JSON.stringify(cache)); console.log(`${done}/${total}`); }
-      if (hit.miss) { report.push(`NO MATCH   ${genre.label} ${year}: ${artist} - ${title}`); continue; }
+      if (hit.miss) {
+        // MusicBrainz does not know it under any spelling we tried: use Apple's record, with our own copy of the cover.
+        const alt = await itunes(artist, title) || (altArtist || altTitle ? await itunes(altArtist || artist, altTitle || title) : null);
+        const id2 = alt?.id ? `it-${alt.id}` : null;
+        if (id2) {
+          const small = join(root, 'docs', 'covers', `${id2}.jpg`), big = join(root, 'docs', 'covers', `${id2}-lg.jpg`);
+          const have = await access(small).then(() => true, () => downloadTo(alt.art.replace('__SIZE__', '300x300'), small));
+          if (have) {
+            await access(big).catch(() => downloadTo(alt.art.replace('__SIZE__', '600x600'), big));
+            report.push(`BACKUP     ${genre.label} ${year}: ${artist} - ${title}  (not on MusicBrainz; using Apple's cover, can't be put in share links)`);
+            out.push({ artist, title, id: id2, mbid: null, thumb: `covers/${id2}.jpg`, art: `covers/${id2}-lg.jpg` });
+            continue;
+          }
+        }
+        report.push(`NO MATCH   ${genre.label} ${year}: ${artist} - ${title}`); continue;
+      }
       if (hit.score < 95) report.push(`CHECK      ${genre.label} ${year}: ${artist} - ${title}  ->  matched "${hit.mbArtist} - ${hit.mbTitle}" (score ${hit.score})`);
       const hasCover = await getCover(hit.mbid, hit.mbArtist || artist, hit.mbTitle || title);
       if (!hasCover) report.push(`NO COVER   ${genre.label} ${year}: ${artist} - ${title}  (the app will show a generated cover)`);
