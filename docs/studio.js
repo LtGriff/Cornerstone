@@ -103,7 +103,17 @@
     stage.addEventListener('keydown',e=>{if(e.key==='Escape')stage.querySelectorAll('.info-wrap.open').forEach(el=>el.classList.remove('open'));},{once:true});
   }
   const info=(id,text)=>`<span class="info-wrap"><button class="info-button" type="button" aria-label="More information" aria-expanded="false" aria-describedby="${id}">i</button><span class="info-tooltip" id="${id}" role="tooltip">${text}</span></span>`;
-  function landing(){currentStep='landing';show(`<button class="glass-pill start-pill" id="startCreating">Start creating <span aria-hidden="true">→</span></button>${hasProject?'<div class="return-note"><button class="quiet-button" id="resumeProject">Resume my project ↗</button></div>':''}`,'landing');bind('startCreating',example);bind('resumeProject',resume);}
+  function landing(){
+    currentStep='landing';
+    const n=A.state?.albums?.length||0;
+    const steps='<ol class="home-steps" aria-label="How it works"><li><b>1</b><strong>Pick your albums</strong><span>Search or browse, about 60</span></li><li><b>2</b><strong>Choose four cornerstones</strong><span>They stay put in the corners</span></li><li><b>3</b><strong>Get your wall</strong><span>Flip it, share it, set it as wallpaper</span></li></ol>';
+    show(hasProject
+      ?`<h1 tabindex="-1">Welcome back</h1><p class="home-tag">Your wall is waiting${n?` · ${n} albums`:''}.</p><div class="home-actions"><button class="glass-pill start-pill" id="resumeProject">Continue editing <span aria-hidden="true">→</span></button><button class="quiet-button" id="startCreating">Start a new wall</button></div>`
+      :`<h1 tabindex="-1">Cornerstone</h1><p class="home-tag">A wall of your favorite albums, anchored by four you can’t live without.</p>${steps}<div class="home-actions"><button class="glass-pill start-pill" id="startCreating">Start creating <span aria-hidden="true">→</span></button></div>`,
+      'landing glass home-card');
+    bind('startCreating',example);bind('resumeProject',resume);
+    window.CornerstoneHome?.paint(backdrop,hasProject&&A.state?.mode==='albums'?A.state.albums:null);
+  }
   function example(){
     currentStep='example';setGradient([[141,149,94],[143,134,183],[49,110,134],[186,116,87]]);
     show(`<p class="eyebrow">Cornerstone · a little inspiration</p><h1 tabindex="-1">Tre’s Picks</h1><p class="subtitle">A personal music wallpaper.</p>
