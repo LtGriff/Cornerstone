@@ -66,3 +66,76 @@
   html.wf .app .controls > .actions .dock { grid-template-columns: 1fr 1fr !important; }
   html.wf .app .controls > .actions .dock .action, html.wf .app .controls > .actions .dock .action:nth-child(n+4) { grid-column: auto !important; min-height: 52px; }
 }
+
+/* ---------- Minimal popovers: Style and More ---------- */
+@media (min-width: 761px) {
+  @keyframes wf-pop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+  html.wf #panelScroll, html.wf .app .controls > .actions {
+    --w: 300px; width: var(--w); padding: 6px 0; border: 1px solid rgba(255,255,255,.08); border-radius: 18px;
+    background: rgba(20,21,25,.9); box-shadow: 0 20px 50px rgba(0,0,0,.45); transform: none; translate: -50% 0; transform-origin: 50% 100%;
+    left: clamp(calc(var(--w) / 2 + 16px), var(--wf-ax, 50vw), calc(100vw - var(--w) / 2 - 16px)); bottom: 84px;
+    scrollbar-width: none;
+  }
+  html.wf[data-theme=day] #panelScroll, html.wf[data-theme=day] .app .controls > .actions { background: rgba(251,250,248,.94); border-color: rgba(0,0,0,.08); box-shadow: 0 20px 50px rgba(40,44,52,.2); }
+  html.wf.wf-style #panelScroll, html.wf.wf-more .app .controls > .actions { animation: wf-pop .2s cubic-bezier(.2,.8,.2,1); }
+  html.wf #panelScroll::-webkit-scrollbar, html.wf .app .controls > .actions::-webkit-scrollbar { display: none; }
+
+  /* Style: quiet rows, no cards, no icons, no explainer text */
+  html.wf #panelScroll .q-row { padding: 12px 18px; background: none !important; border: 0; border-radius: 0; }
+  html.wf #panelScroll .q-row + .q-row { border-top: 1px solid rgba(255,255,255,.06); }
+  html.wf[data-theme=day] #panelScroll .q-row + .q-row { border-top-color: rgba(0,0,0,.07); }
+  html.wf #panelScroll .question-head { margin: 0; }
+  html.wf #panelScroll .q-toggle { min-height: 0; padding: 0; grid-template-columns: 1fr; background: none; font-size: .74rem; font-weight: 600; color: var(--muted); letter-spacing: .02em; }
+  html.wf #panelScroll .q-icon, html.wf #panelScroll .q-sum, html.wf #panelScroll .q-chev { display: none; }
+  html.wf #panelScroll .q-inner { padding: 10px 0 0; overflow: visible; }
+  html.wf #panelScroll .q-row .q-inner { padding-bottom: 0; }
+  html.wf #fillNote, html.wf #albumTools, html.wf #panelScroll .detail-copy, html.wf #albumExportNote { display: none !important; }
+  html.wf #panelScroll .segmented { padding: 2px; border-radius: 10px; background: rgba(255,255,255,.06); }
+  html.wf[data-theme=day] #panelScroll .segmented { background: rgba(0,0,0,.05); }
+  html.wf #panelScroll .segmented button { min-height: 30px; border-radius: 8px; font-size: .82rem; }
+  html.wf #panelScroll .count-output { display: flex; align-items: baseline; gap: 8px; margin: 0 0 4px; }
+  html.wf #panelScroll .count-output strong { font-size: 1.05rem; }
+  html.wf #panelScroll .count-output span { font-size: .78rem; color: var(--muted); }
+  html.wf #panelScroll .subrow { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 10px; font-size: .8rem; color: var(--muted); }
+  html.wf #panelScroll .subrow input[type=range] { width: 120px; }
+  html.wf #panelScroll #detail { margin-top: 2px; }
+  html.wf #panelScroll select { min-height: 34px; border-radius: 10px; font-size: .85rem; }
+
+  /* the last row (Arrange & project) stays folded until asked for */
+  html.wf #panelScroll .q-row:last-of-type > .q-body { grid-template-rows: 0fr; }
+  html.wf #panelScroll .q-row:last-of-type.is-open > .q-body { grid-template-rows: 1fr; }
+  html.wf #panelScroll .q-row:last-of-type:not(.is-open) .q-inner { visibility: hidden; }
+  html.wf #panelScroll .q-row:last-of-type .q-toggle { pointer-events: auto; cursor: pointer; grid-template-columns: 1fr 14px; }
+  html.wf #panelScroll .q-row:last-of-type .q-chev { display: block; }
+  html.wf #panelScroll .q-row:last-of-type .q-chev svg { width: 14px; height: 14px; }
+
+  /* More: a plain list */
+  html.wf.wf-more .app .controls > .actions { --w: 232px; display: block; padding: 6px; }
+  html.wf .app .controls > .actions .action, html.wf .app .controls > .actions .dock .action {
+    display: flex !important; align-items: center; justify-content: flex-start; gap: 0; width: 100%; min-height: 38px; padding: 0 12px !important;
+    border: 0 !important; border-radius: 10px; background: none !important; box-shadow: none !important; color: var(--ink); font-size: .88rem; font-weight: 500; text-align: left; transform: none !important;
+  }
+  html.wf .app .controls > .actions .action:hover { background: rgba(255,255,255,.07) !important; }
+  html.wf[data-theme=day] .app .controls > .actions .action:hover { background: rgba(0,0,0,.05) !important; }
+  html.wf .app .controls > .actions .action i { display: none; }
+  html.wf .app .controls > .actions .dock { display: block !important; margin: 4px 0 0; padding: 4px 0 0; border-top: 1px solid rgba(255,255,255,.07); }
+  html.wf[data-theme=day] .app .controls > .actions .dock { border-top-color: rgba(0,0,0,.07); }
+}
+@media (min-width: 761px) {
+  html.wf .app .controls > .actions #fullscreen, html.wf .app .controls > .actions #shareWall,
+  html.wf .app .controls > .actions [hidden] { display: none !important; }
+  html.wf.wf-more .app .controls > .actions { display: flex; flex-direction: column; }
+  html.wf .app .controls > .actions #savePhone { order: 1; }
+  html.wf .app .controls > .actions #saveDesktop { order: 2; }
+  html.wf .app .controls > .actions #wallpaperLink { order: 3; }
+  html.wf .app .controls > .actions #wfShape { order: 4; }
+  html.wf .app .controls > .actions .dock { order: 5; }
+  html.wf .app .controls > .actions .dock .action { font-size: .88rem !important; font-weight: 500 !important; }
+  html.wf #panelScroll .subrow label { white-space: nowrap; }
+  html.wf #panelScroll .subrow input[type=range] { width: 96px; }
+}
+@media (min-width: 761px) {
+  html.wf .app .controls > .actions > .action { min-height: 36px !important; height: 36px; font-size: .88rem !important; }
+  html.wf #panelScroll { padding-bottom: 0; }
+  html.wf #panelScroll .q-row:last-of-type { padding-bottom: 14px; }
+}
