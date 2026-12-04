@@ -1,4 +1,6 @@
 /* Cornerstone stage: frosted glass over a blurred mosaic of your covers (desktop only) */
+/* Never take up space on narrow screens, even if the window was resized after load */
+.stage-bg { display: none; }
 @media (min-width: 761px) {
   .stage-bg { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; background: #08080b; }
   html.has-stage-bg .stage-bg { opacity: 1; }
