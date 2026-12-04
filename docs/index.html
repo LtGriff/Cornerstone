@@ -13,6 +13,7 @@
   <meta name="description" content="Turn favorite albums or colors into a living wall anchored by four permanent cornerstones.">
   <title>Cornerstone</title>
   <script src="beta-config.js"></script>
+  <script>if(/[?&]new(=1|&|$)/.test(location.search)&&innerWidth>760)document.documentElement.classList.add('wf');</script>
   <script>
     try { if (localStorage.getItem('cornerstone-theme') === 'day') document.documentElement.dataset.theme = 'day'; } catch (_) {}
   </script>
@@ -646,6 +647,7 @@
   <link rel="stylesheet" href="stage.css">
   <link rel="stylesheet" href="phone.css">
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="wallfirst.css">
 </head>
 <body class="onboarding">
   <div id="outerWebsiteFrame" class="outer-website-frame" aria-hidden="true"></div>
@@ -2627,5 +2629,6 @@
   <script src="moodboard.js"></script>
   <script src="stage.js"></script>
   <script src="beta-ui.js"></script>
+  <script src="wallfirst.js"></script>
 </body>
 </html>
