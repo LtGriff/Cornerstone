@@ -29,7 +29,11 @@
   function toggle(which, button) {
     const open = !root.classList.contains(which);
     close();
-    if (open) { root.classList.add(which); button.setAttribute('aria-expanded', 'true'); }
+    if (open) {
+      const box = button.getBoundingClientRect();
+      root.style.setProperty('--wf-ax', Math.round(box.left + box.width / 2) + 'px');
+      root.classList.add(which); button.setAttribute('aria-expanded', 'true');
+    }
   }
   style.addEventListener('click', () => toggle('wf-style', style));
   more.addEventListener('click', () => toggle('wf-more', more));
