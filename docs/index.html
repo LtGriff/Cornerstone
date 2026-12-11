@@ -14,6 +14,7 @@
   <title>Cornerstone</title>
   <script src="beta-config.js"></script>
   <script>if(/[?&]new(=1|&|$)/.test(location.search)&&innerWidth>760)document.documentElement.classList.add('wf');</script>
+  <script>if(/[?&]glow(=1|&|$)/.test(location.search)){var r=document.documentElement;r.classList.add('glow');if(innerWidth>760)r.classList.add('wf');try{var c=localStorage.getItem('cornerstone-glow-accent');if(/^#[0-9a-f]{6}$/i.test(c||''))r.style.setProperty('--glow-accent',c)}catch(_){}}</script>
   <script>
     try { if (localStorage.getItem('cornerstone-theme') === 'day') document.documentElement.dataset.theme = 'day'; } catch (_) {}
   </script>
@@ -648,6 +649,7 @@
   <link rel="stylesheet" href="phone.css">
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="wallfirst.css?v=2">
+  <link rel="stylesheet" href="glow.css?v=1">
 </head>
 <body class="onboarding">
   <div id="outerWebsiteFrame" class="outer-website-frame" aria-hidden="true"></div>
@@ -2332,6 +2334,7 @@
             const arranged = arrangeWithCornerstones(colors, shape.count, shape.columns);
             arranged.forEach((color, index) => { context.fillStyle = color; context.fillRect(frame + (index % shape.columns) * cellWidth, frame + Math.floor(index / shape.columns) * cellHeight, cellWidth + .5, cellHeight + .5); });
           }
+          window.CornerstoneGlow?.wallpaper(canvas);
           const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
           if (!blob) throw new Error('Wallpaper could not be created');
           if (onBlob) { onBlob(blob, `cornerstone-${label}-${Date.now()}.png`); return; }
@@ -2630,5 +2633,6 @@
   <script src="stage.js"></script>
   <script src="beta-ui.js"></script>
   <script src="wallfirst.js?v=2"></script>
+  <script src="glow.js?v=1"></script>
 </body>
 </html>
